@@ -9,7 +9,7 @@ Blnk's self-hosted Open-source Core is licensed under Apache-2.0 and includes le
 - Self-hosted deployment: https://docs.blnkfinance.com/deploy/open-source
 - License: https://github.com/blnkfinance/blnk/blob/main/LICENSE
 
-The official deployment guide currently identifies 0.15.6 as its release at the time this evaluation was written. Re-check and pin a tested version before implementation.
+The official changelog identifies 0.15.9 as the current release at the time of this evaluation. BuyVite pins the local integration spike to 0.15.9; re-check release notes and migrations before upgrading.
 
 ## Local evaluation
 
@@ -39,7 +39,7 @@ Never accept a customer ID, balance ID, amount, currency or ledger reference fro
 
 ## XAF precision
 
-Blnk uses integer precise amounts and an explicit precision value. BuyVite must define one canonical XAF precision policy and validate it at the API boundary. Do not mix decimal floats with monetary values. Store/transport amounts as integers in the smallest supported unit under the agreed XAF policy.
+Blnk uses integer precise amounts and an explicit precision value. BuyVite uses `precision: 1` for XAF (zero fractional digits under ISO 4217) and accepts only positive whole-XAF integer amounts. Do not use binary floating-point for money.
 
 ## Required proof before adopting
 

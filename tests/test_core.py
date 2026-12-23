@@ -17,8 +17,8 @@ def test_health_is_simulation_mode() -> None:
 def test_ledger_accepts_balanced_entry_and_calculates_balance() -> None:
     ledger = InMemoryLedger()
     ledger.post("sandbox-001", [
-        Posting("customer:demo", Decimal("5000")),
-        Posting("platform:clearing", Decimal("-5000")),
+        Posting("customer:demo", Decimal(5000)),
+        Posting("platform:clearing", Decimal(-5000)),
     ])
     assert ledger.balance("customer:demo") == Decimal("5000")
     assert ledger.balance("platform:clearing") == Decimal("-5000")
@@ -27,15 +27,15 @@ def test_ledger_accepts_balanced_entry_and_calculates_balance() -> None:
 def test_ledger_rejects_unbalanced_and_duplicate_entries() -> None:
     ledger = InMemoryLedger()
     with pytest.raises(LedgerError, match="balance"):
-        ledger.post("bad", [Posting("a", Decimal("10")), Posting("b", Decimal("-9"))])
-    valid = [Posting("a", Decimal("10")), Posting("b", Decimal("-10"))]
+        ledger.post("bad", [Posting("a", Decimal(10)), Posting("b", Decimal(-9))])
+    valid = [Posting("a", Decimal("10")), Posting("b", Decimal(-10))]
     ledger.post("same-ref", valid)
     with pytest.raises(LedgerError, match="duplicate"):
         ledger.post("same-ref", valid)
 
 
 def test_payment_lifecycle() -> None:
-    payment = PaymentIntent(customer_id="demo-customer", amount=Decimal("2500"))
+    payment = PaymentIntent(customer_id="demo-customer", amount=Decimal(2500))
     payment.reserve()
     assert payment.status is PaymentStatus.RESERVED
     payment.succeed()
@@ -46,4 +46,4 @@ def test_payment_lifecycle() -> None:
 
 def test_payment_rejects_non_positive_amount() -> None:
     with pytest.raises(PaymentError, match="positive"):
-        PaymentIntent(customer_id="demo-customer", amount=Decimal("0"))
+        PaymentIntent(customer_id="demo-customer", amount=Decimal(0))
