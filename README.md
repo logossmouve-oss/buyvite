@@ -26,7 +26,7 @@ The initial implementation is a modular monolith:
 - **Cards** — issuer-neutral simulated card lifecycle; no PAN/CVV storage.
 - **Risk & controls** — limits, idempotency, audit trail and reconciliation hooks.
 
-PostgreSQL is the intended durable store. Local development starts with an in-memory adapter so the core contracts can be tested without paid services or external credentials.
+PostgreSQL is the intended application store. For financial accounting, BuyVite follows an open-source-first policy: evaluate and adapt existing projects before writing custom infrastructure. Blnk Core is the first ledger integration candidate (Apache-2.0, self-hosted); Formance Ledger remains the alternative benchmark. See [ADR-0001](docs/architecture/adr-0001-ledger-engine.md) and the [Blnk integration guide](docs/integrations/blnk.md). The current in-memory ledger is only a temporary test double, not the intended source of truth.
 
 ## Development
 
