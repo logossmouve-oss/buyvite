@@ -18,7 +18,7 @@ BuyVite needs a reliable financial ledger for customer-specific balances, deposi
 
 ## Decision
 
-Use Blnk Core as the first ledger integration candidate, pinned to a tested release (initial evaluation target: 0.15.6). Integrate it behind a BuyVite-owned ledger port/adapter so the product is not coupled to Blnk-specific API shapes.
+Use Blnk Core as the first ledger integration candidate, pinned to a tested release (initial evaluation target: 0.15.9). Integrate it behind a BuyVite-owned ledger port/adapter so the product is not coupled to Blnk-specific API shapes.
 
 This is a conditional technical selection, not a claim that Blnk is already production-ready for BuyVite. Before accepting it, prove the workflows and operational properties listed below. If it fails a mandatory requirement, run the same contract suite against Formance Ledger.
 
