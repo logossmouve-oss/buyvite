@@ -7,7 +7,7 @@ inside this module. It does not perform customer authentication or KYC.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Self
 from urllib.parse import quote
 
 import httpx
@@ -47,7 +47,7 @@ class BlnkClient:
         if self._owns_client:
             self._client.close()
 
-    def __enter__(self) -> BlnkClient:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *_: object) -> None:
