@@ -1,0 +1,70 @@
+services:
+  blnk-postgres:
+    image: postgres:16-alpine
+    container_name: buyvite-blnk-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: blnk
+      POSTGRES_USER: blnk
+      POSTGRES_PASSWORD: ${BLNK_POSTGRES_PASSWORD:?Set BLNK_POSTGRES_PASSWORD in .env.blnk}
+    volumes:
+      - buyvite_blnk_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U blnk -d blnk"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  blnk-redis:
+    image: redis:7.4-alpine
+    container_name: buyvite-blnk-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - buyvite_blnk_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  blnk-core:
+    image: ghcr.io/blnkfinance/blnk:0.15.9
+    container_name: buyvite-blnk-core
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["blnk migrate up && blnk start"]
+    environment:
+      BLNK_PROJECT_NAME: BuyVite
+      BLNK_DATA_SOURCE_DNS: postgres://blnk:${BLNK_POSTGRES_PASSWORD:?Set BLNK_POSTGRES_PASSWORD in .env.blnk}@blnk-postgres:5432/blnk?sslmode=disable
+      BLNK_REDIS_DNS: redis://blnk-redis:6379
+      BLNK_SERVER_SECURE: "true"
+      BLNK_SERVER_SECRET_KEY: ${BLNK_SERVER_SECRET_KEY:?Set BLNK_SERVER_SECRET_KEY in .env.blnk}
+      BLNK_SERVER_PORT: "5001"
+    ports:
+      - "127.0.0.1:5001:5001"
+    depends_on:
+      blnk-postgres:
+        condition: service_healthy
+      blnk-redis:
+        condition: service_healthy
+
+  blnk-worker:
+    image: ghcr.io/blnkfinance/blnk:0.15.9
+    container_name: buyvite-blnk-worker
+    restart: unless-stopped
+    entrypoint: ["blnk", "workers"]
+    environment:
+      BLNK_PROJECT_NAME: BuyVite
+      BLNK_DATA_SOURCE_DNS: postgres://blnk:${BLNK_POSTGRES_PASSWORD:?Set BLNK_POSTGRES_PASSWORD in .env.blnk}@blnk-postgres:5432/blnk?sslmode=disable
+      BLNK_REDIS_DNS: redis://blnk-redis:6379
+      BLNK_SERVER_SECURE: "true"
+      BLNK_SERVER_SECRET_KEY: ${BLNK_SERVER_SECRET_KEY:?Set BLNK_SERVER_SECRET_KEY in .env.blnk}
+      BLNK_SERVER_PORT: "5001"
+    depends_on:
+      blnk-core:
+        condition: service_started
+
+volumes:
+  buyvite_blnk_postgres:
+  buyvite_blnk_redis:
