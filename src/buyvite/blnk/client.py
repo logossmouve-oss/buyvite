@@ -114,7 +114,8 @@ class BlnkClient:
     ) -> dict[str, Any]:
         if currency != "XAF":
             raise ValueError("only XAF wallets are enabled in this BuyVite integration")
-        if not all(value.strip() for value in (ledger_id, identity_id, customer_id)):
+        required_ids = (ledger_id, identity_id, customer_id)
+        if not all(value.strip() for value in required_ids):
             raise ValueError("ledger_id, identity_id and customer_id are required")
         return self._request(
             "POST",
