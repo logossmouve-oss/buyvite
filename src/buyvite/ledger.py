@@ -47,7 +47,7 @@ class InMemoryLedger:
             raise LedgerError("account is required for every posting")
         if any(not p.amount.is_finite() or p.amount == 0 for p in postings):
             raise LedgerError("posting amounts must be finite and non-zero")
-        if sum((p.amount for p in postings), Decimal("0")) != Decimal("0"):
+        if sum((p.amount for p in postings), Decimal(0)) != Decimal(0):
             raise LedgerError("journal entry must balance to zero")
 
         with self._lock:
@@ -62,5 +62,5 @@ class InMemoryLedger:
         with self._lock:
             return sum(
                 (p.amount for entry in self._entries for p in entry.postings if p.account == account),
-                Decimal("0"),
+                Decimal(0),
             )
