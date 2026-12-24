@@ -129,7 +129,6 @@ def test_surfaces_blnk_http_errors_without_exposing_secret():
     def handler(_request):
         return httpx.Response(400, text="TXN_INSUFFICIENT_FUNDS")
 
-    with make_client(handler), pytest.raises(BlnkError, match="400") as exc:
-        blnk = make_client(handler)
+    with make_client(handler) as blnk, pytest.raises(BlnkError, match="400") as exc:
         blnk.get_balance("bln_missing")
     assert "test-secret" not in str(exc.value)
