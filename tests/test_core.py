@@ -20,15 +20,15 @@ def test_ledger_accepts_balanced_entry_and_calculates_balance() -> None:
         Posting("customer:demo", Decimal(5000)),
         Posting("platform:clearing", Decimal(-5000)),
     ])
-    assert ledger.balance("customer:demo") == Decimal("5000")
-    assert ledger.balance("platform:clearing") == Decimal("-5000")
+    assert ledger.balance("customer:demo") == Decimal(5000)
+    assert ledger.balance("platform:clearing") == Decimal(-5000)
 
 
 def test_ledger_rejects_unbalanced_and_duplicate_entries() -> None:
     ledger = InMemoryLedger()
     with pytest.raises(LedgerError, match="balance"):
         ledger.post("bad", [Posting("a", Decimal(10)), Posting("b", Decimal(-9))])
-    valid = [Posting("a", Decimal("10")), Posting("b", Decimal(-10))]
+    valid = [Posting("a", Decimal(10)), Posting("b", Decimal(-10))]
     ledger.post("same-ref", valid)
     with pytest.raises(LedgerError, match="duplicate"):
         ledger.post("same-ref", valid)
