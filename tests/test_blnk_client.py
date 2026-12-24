@@ -104,9 +104,11 @@ def test_inflight_commit_and_void_are_synchronous(action, expected_status):
 
 
 def test_rejects_invalid_inflight_action_before_http():
-    with make_client(lambda _: pytest.fail("HTTP must not be called")) as blnk:
-        with pytest.raises(ValueError, match="commit"):
-            blnk.update_inflight("txn_hold", "refund")
+    with (
+        make_client(lambda _: pytest.fail("HTTP must not be called")) as blnk,
+        pytest.raises(ValueError, match="commit"),
+    ):
+        blnk.update_inflight("txn_hold", "refund")
 
 
 def test_rejects_fractional_or_non_positive_xaf_amounts_before_http():
@@ -127,6 +129,7 @@ def test_surfaces_blnk_http_errors_without_exposing_secret():
     def handler(_request):
         return httpx.Response(400, text="TXN_INSUFFICIENT_FUNDS")
 
-    with make_client(handler) as blnk, pytest.raises(BlnkError, match="400") as exc:
+    with make_client(handler), pytest.raises(BlnkError, match="400") as exc:
+        blnk = make_client(handler)
         blnk.get_balance("bln_missing")
     assert "test-secret" not in str(exc.value)
