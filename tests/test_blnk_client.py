@@ -37,6 +37,7 @@ def test_xaf_transfer_uses_whole_units_and_disables_overdraft():
         assert payload["precision"] == 1
         assert payload["allow_overdraft"] is False
         assert payload["skip_queue"] is True
+        assert payload["inflight"] is False
         return httpx.Response(201, json={"transaction_id": "txn_1", "status": "APPLIED"})
 
     with make_client(handler) as blnk:
@@ -48,18 +49,64 @@ def test_xaf_transfer_uses_whole_units_and_disables_overdraft():
     assert result["status"] == "APPLIED"
 
 
-def test_reservation_and_void_use_inflight_endpoint():
+def test_xaf_transfer_can_create_an_inflight_reservation():
+    def handler(request):
+        payload = json.loads(request.content)
+        assert request.method == "POST"
+        assert request.url.path == "/transactions"
+        assert payload["precise_amount"] == 3000
+        assert payload["precision"] == 1
+        assert payload["currency"] == "XAF"
+        assert payload["inflight"] is True
+        assert payload["allow_overdraft"] is False
+        assert payload["skip_queue"] is True
+        return httpx.Response(
+            201,
+            json={"transaction_id": "txn_hold", "status": "INFLIGHT", "inflight": True},
+        )
+
+    with make_client(handler) as blnk:
+        result = blnk.transfer_xaf(
+            source_balance_id="bln_customer_a",
+            destination_balance_id="bln_merchant",
+            amount_xaf=3000,
+            reference="buyvite:payment:hold-123",
+            description="Sandbox payment reservation",
+            inflight=True,
+        )
+    assert result["transaction_id"] == "txn_hold"
+    assert result["status"] == "INFLIGHT"
+
+
+@pytest.mark.parametrize(
+    ("action", "expected_status"),
+    [("commit", "APPLIED"), ("void", "VOID")],
+)
+def test_inflight_commit_and_void_are_synchronous(action, expected_status):
     seen = []
 
     def handler(request):
         seen.append((request.method, request.url.path, json.loads(request.content)))
-        return httpx.Response(200, json={"transaction_id": "txn_hold", "status": "VOID"})
+        return httpx.Response(
+            200,
+            json={"transaction_id": "txn_child", "status": expected_status},
+        )
 
     with make_client(handler) as blnk:
-        blnk.update_inflight("txn_hold", "void")
+        result = blnk.update_inflight("txn_hold", action)
+
     assert seen == [(
-        "PUT", "/transactions/inflight/txn_hold", {"status": "void", "skip_queue": True}
+        "PUT",
+        "/transactions/inflight/txn_hold",
+        {"status": action, "skip_queue": True},
     )]
+    assert result["status"] == expected_status
+
+
+def test_rejects_invalid_inflight_action_before_http():
+    with make_client(lambda _: pytest.fail("HTTP must not be called")) as blnk:
+        with pytest.raises(ValueError, match="commit"):
+            blnk.update_inflight("txn_hold", "refund")
 
 
 def test_rejects_fractional_or_non_positive_xaf_amounts_before_http():
